@@ -1,9 +1,9 @@
 {
-  "updatedAt": "2026-11-25",
-  "stableRelease": "v1.0.11",
-  "stableBuild": 67,
-  "stableProductSource": "2598c0004d1f897880951e6c8a38c7503eb61948",
-  "mainAtChannelCheck": "0b572fa7df8089c52fb9f6ec8649f731d0daac73",
+  "updatedAt": "2026-11-29",
+  "stableRelease": "v1.0.12",
+  "stableBuild": 69,
+  "stableProductSource": "51a54242c2bd529bf8a1e6c554ff1d6df3ee5a4f",
+  "mainAtChannelCheck": "1440e887c624604cf36d950833866a8179fcc2a6",
   "main": "https://github.com/haohongfei2001-png/Riftlet/tree/main",
   "publicRelease": "https://github.com/haohongfei2001-png/Riftlet/releases/latest",
   "website": "https://riftlet.com/",
@@ -19,32 +19,51 @@
     "automaticFailureRebirth": false
   },
   "currentWork": {
-    "version": "1.0.11",
-    "build": 67,
+    "version": "1.0.12",
+    "build": 69,
     "phase": "public_release",
-    "fix": "Full-library restore after a completed unattempted click, plus attaching through the original form field when it becomes enabled.",
-    "reproduction": "Confirmed on the 1.0.10 mainline in an isolated SQLite library after 20 newer selections.",
-    "reviewDiscussion": "https://github.com/haohongfei2001-png/Riftlet/pull/132#discussion_r4681988609",
-    "engineeringEntryIssue": "https://github.com/haohongfei2001-png/Riftlet/issues/91",
+    "fix": "Restore the sliding cancel cover to the actual selected screenshot mode; keep cancellation reachable and immediate.",
     "runtimeAcceptance": {
-      "Chrome": "Single image, two images, nonempty text, prior cards, explicit recent history reattachment, and evicted screenshot restoration with a later explicit attachment passed. Some earlier fresh drafts stopped before input or lacked a confirmed preview.",
-      "Edge": "Single image, two images, nonempty text, prior cards, explicit recent history reattachment, and evicted screenshot restoration with a later explicit attachment passed. Some earlier fresh drafts stopped before input or lacked a confirmed preview."
+      "nativeAppKit": "45 assertions on the exact release compilation; native ARM64 and Intel CI passed.",
+      "browserAttachment": "No changes; prior 1.0.11 live-service verification remains scoped to that release.",
+      "upgrade": "Signed public feed and download verification are separate; no new full clean-account update installation was performed."
     },
-    "engineeringEntryIssueStatus": "closed",
-    "report": "docs/releases/1.0.11/VERIFICATION.md",
-    "installation": "Public Developer ID package with stapled App and DMG, Gatekeeper and independent private installation verified. See verification for deployment-stage checks.",
-    "previousCandidate": {
-      "build": 66,
-      "productSource": "6c0af660a8738c673b85155c3169441c524511d7",
-      "productPR": 134,
-      "acceptance": "PARTIAL: both browsers passed single, pair and explicit reattachment; both also had a pre-input recovery failure."
+    "report": "docs/releases/1.0.12/VERIFICATION.md",
+    "installation": "Developer ID universal DMG and embedded App notarized and stapled; Gatekeeper accepted; clean-machine runtime test not rerun.",
+    "previousStable": {
+      "version": "1.0.11",
+      "build": 67,
+      "phase": "public_release",
+      "fix": "Full-library restore after a completed unattempted click, plus attaching through the original form field when it becomes enabled.",
+      "reproduction": "Confirmed on the 1.0.10 mainline in an isolated SQLite library after 20 newer selections.",
+      "reviewDiscussion": "https://github.com/haohongfei2001-png/Riftlet/pull/132#discussion_r4681988609",
+      "engineeringEntryIssue": "https://github.com/haohongfei2001-png/Riftlet/issues/91",
+      "runtimeAcceptance": {
+        "Chrome": "Single image, two images, nonempty text, prior cards, explicit recent history reattachment, and evicted screenshot restoration with a later explicit attachment passed. Some earlier fresh drafts stopped before input or lacked a confirmed preview.",
+        "Edge": "Single image, two images, nonempty text, prior cards, explicit recent history reattachment, and evicted screenshot restoration with a later explicit attachment passed. Some earlier fresh drafts stopped before input or lacked a confirmed preview."
+      },
+      "engineeringEntryIssueStatus": "closed",
+      "report": "docs/releases/1.0.11/VERIFICATION.md",
+      "installation": "Public Developer ID package with stapled App and DMG, Gatekeeper and independent private installation verified. See verification for deployment-stage checks.",
+      "previousCandidate": {
+        "build": 66,
+        "productSource": "6c0af660a8738c673b85155c3169441c524511d7",
+        "productPR": 134,
+        "acceptance": "PARTIAL: both browsers passed single, pair and explicit reattachment; both also had a pre-input recovery failure."
+      },
+      "releaseSHA256": "1611fbbd1866d1e686489dece6b8fbc03d7f0dcde4669a0b58c8a9a95c0c8f41",
+      "publicAsset": "https://github.com/haohongfei2001-png/Riftlet/releases/download/v1.0.11/Riftlet-1.0.11.dmg",
+      "publicVersion": "https://github.com/haohongfei2001-png/Riftlet/releases/tag/v1.0.11",
+      "verification": "https://github.com/haohongfei2001-png/Riftlet/blob/main/docs/releases/1.0.11/VERIFICATION.md",
+      "productSource": "2598c0004d1f897880951e6c8a38c7503eb61948",
+      "productPR": 135
     },
-    "releaseSHA256": "1611fbbd1866d1e686489dece6b8fbc03d7f0dcde4669a0b58c8a9a95c0c8f41",
-    "publicAsset": "https://github.com/haohongfei2001-png/Riftlet/releases/download/v1.0.11/Riftlet-1.0.11.dmg",
-    "publicVersion": "https://github.com/haohongfei2001-png/Riftlet/releases/tag/v1.0.11",
-    "verification": "https://github.com/haohongfei2001-png/Riftlet/blob/main/docs/releases/1.0.11/VERIFICATION.md",
-    "productSource": "2598c0004d1f897880951e6c8a38c7503eb61948",
-    "productPR": 135
+    "releaseSHA256": "15c6960db879ccfc2f23fc26434deeef6b9bbf959d9652be3a1af2a4be713773",
+    "publicAsset": "https://github.com/haohongfei2001-png/Riftlet/releases/download/v1.0.12/Riftlet-1.0.12.dmg",
+    "publicVersion": "https://github.com/haohongfei2001-png/Riftlet/releases/tag/v1.0.12",
+    "verification": "https://github.com/haohongfei2001-png/Riftlet/blob/main/docs/releases/1.0.12/VERIFICATION.md",
+    "productSource": "51a54242c2bd529bf8a1e6c554ff1d6df3ee5a4f",
+    "productPR": 142
   },
   "historicalStatus": "https://github.com/haohongfei2001-png/Riftlet/blob/933a6f32c90908f034137ee32ff05273b615913b/docs/quality/ITERATION_STATUS.json"
 }
