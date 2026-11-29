@@ -1,5 +1,7 @@
 """One owned loopback Safari test. No Apple Events, site login or native app."""
 import argparse
+import ssl
+import tempfile
 import hashlib
 import http.server
 import json
@@ -33,7 +35,7 @@ def html(provider, mode):
 
 class Handler(http.server.BaseHTTPRequestHandler):
     def loopback(self):
-        return self.headers.get("Host") == f"127.0.0.1:{self.server.server_port}"
+        return self.headers.get("Host") == f"{self.server.fixture_host}:{self.server.server_port}"
     def do_GET(self):
         request = urllib.parse.urlparse(self.path)
         q = urllib.parse.parse_qs(request.query)
@@ -49,7 +51,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'self'; form-action 'none'")
         self.end_headers(); self.wfile.write(body)
     def do_POST(self):
-        if not self.loopback() or self.path != "/result" or self.headers.get("Origin") != f"http://127.0.0.1:{self.server.server_port}":
+        if not self.loopback() or self.path != "/result" or self.headers.get("Origin") != f"{self.server.fixture_scheme}://{self.server.fixture_host}:{self.server.server_port}":
             self.send_error(403); return
         size = int(self.headers.get("Content-Length","0"))
         if not 0<size<4096:
@@ -63,19 +65,48 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
 def run():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--chromium",action="store_true",help="Local Linux fixture validation only")
+    parser.add_argument("--chromium",action="store_true",help="Local HTTP fail-closed sanity check only")
     args=parser.parse_args()
     if not args.chromium:
         subprocess.run(["sw_vers"], check=True, timeout=5)
         subprocess.run(["/usr/bin/codesign","--verify","--strict","-R",
             '=anchor apple and identifier = "com.apple.Safari"',"/Applications/Safari.app"],check=True,timeout=20)
     checks=[]
-    with http.server.ThreadingHTTPServer(("127.0.0.1",0),Handler) as server:
+    with tempfile.TemporaryDirectory(prefix="riftlet-loopback-") as tls, http.server.ThreadingHTTPServer(("127.0.0.1",0),Handler) as server:
+        server.fixture_host="127.0.0.1" if args.chromium else "localhost"
+        server.fixture_scheme="http" if args.chromium else "https"
+        cert=Path(tls)/"loopback.crt"
+        installed=False
+        keychain="/Library/Keychains/System.keychain"
+        if not args.chromium:
+            key=Path(tls)/"loopback.key"
+            config=Path(tls)/"leaf.cnf"
+            config.write_text("""[req]
+prompt=no
+distinguished_name=dn
+x509_extensions=leaf
+[dn]
+CN=Riftlet Disposable Localhost Test
+[leaf]
+subjectAltName=DNS:localhost
+basicConstraints=critical,CA:FALSE
+keyUsage=critical,digitalSignature,keyEncipherment
+extendedKeyUsage=serverAuth
+""")
+            subprocess.run(["openssl","req","-x509","-newkey","rsa:2048","-nodes","-sha256","-days","1",
+                            "-config",str(config),"-keyout",str(key),"-out",str(cert)],
+                           check=True,timeout=20,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+            ctx=ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+            ctx.load_cert_chain(cert,key)
+            server.socket=ctx.wrap_socket(server.socket,server_side=True)
+            subprocess.run(["sudo","-n","/usr/bin/security","add-trusted-cert","-d","-r","trustAsRoot",
+                            "-p","ssl","-s","localhost","-k",keychain,str(cert)],check=True,timeout=20)
+            installed=True
         server.pages={pair:html(*pair) for pair in CASES}
         th=threading.Thread(target=server.serve_forever,daemon=True);th.start()
         try:
             for p,m in CASES:
-                url=f"http://127.0.0.1:{server.server_port}/draft?p={p}&m={m}"
+                url=f"{server.fixture_scheme}://{server.fixture_host}:{server.server_port}/draft?p={p}&m={m}"
                 proc=None
                 if args.chromium:
                     import tempfile
@@ -97,6 +128,12 @@ def run():
                 print(json.dumps(v,ensure_ascii=True),flush=True)
         finally:
             server.shutdown();th.join()
+            if installed:
+                subprocess.run(["sudo","-n","/usr/bin/security","remove-trusted-cert","-d",str(cert)],
+                               check=True,timeout=15)
+                hash1=subprocess.check_output(["openssl","x509","-in",str(cert),"-noout","-fingerprint","-sha1"],text=True).split("=")[1].strip().replace(":","")
+                subprocess.run(["sudo","-n","/usr/bin/security","delete-certificate","-Z",hash1,keychain],
+                               check=True,timeout=15)
     print(json.dumps({"scope":"synthetic local DOM only; no macOS attachment or signed candidate",
                       "browser":"Linux Chromium" if args.chromium else "Apple-signed Safari",
                       "program_sha256":hashlib.sha256(PROGRAM.read_bytes()).hexdigest(),"checks":checks},ensure_ascii=True))

@@ -14,3 +14,9 @@ Route round-trip requires retirement before input. No outbound site URLs
 are configured; the report sends closed synthetic counts to loopback only.
 The synthetic native metadata deliberately does not claim real host binding.
 Successful fixtures never satisfy the 57-row signed native website matrix.
+
+Safari run 1 confirmed the engine features but correctly rejected plain HTTP before
+touching drafts. This fixture now uses normal HTTPS to localhost. Only the disposable
+runner gets a one-day non-CA leaf scoped to SSL for localhost, with no external SAN;
+the ephemeral key is never uploaded or reused. Trust is removed after the test.
+No general trust-check disabling, no AuthorizationDB writes, no Safari settings changes.
