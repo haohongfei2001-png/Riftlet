@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
-  "reviewedBase": "2b270aec5cf57d2b4165acd52bcc730fa1052a02",
-  "reviewedSource": "735034d02e4af598faf3d2bfa28d7effd966d054",
-  "reviewedTree": "73aa0a32865f8b5ee8fe5d109030430c98e6e351",
-  "authorRole": "Riftlet standalone emergency capture cancellation integrator",
+  "reviewedBase": "1440e887c624604cf36d950833866a8179fcc2a6",
+  "reviewedSource": "80b0ac12d294119c3abca5f429ee52e8358217bf",
+  "reviewedTree": "d0c4910007e110935edfd50cbbc7fb9e2a9ce56d",
+  "authorRole": "Riftlet emergency website and stable-channel integrator",
   "reviews": [
     {
-      "reviewer": "Independent Codex source reviewer",
-      "source": "735034d02e4af598faf3d2bfa28d7effd966d054",
-      "tree": "73aa0a32865f8b5ee8fe5d109030430c98e6e351",
+      "reviewer": "Independent Codex site and stable-feed reviewer",
+      "source": "80b0ac12d294119c3abca5f429ee52e8358217bf",
+      "tree": "d0c4910007e110935edfd50cbbc7fb9e2a9ce56d",
       "result": "PASS",
-      "sha256": "7df6b38105fe06c02a30abfcd8f6c4977e617dd4a5fded3d52492a7332baf596",
-      "report": "{\"reviewedBase\":\"2b270aec5cf57d2b4165acd52bcc730fa1052a02\",\"reviewedSource\":\"735034d02e4af598faf3d2bfa28d7effd966d054\",\"reviewedTree\":\"73aa0a32865f8b5ee8fe5d109030430c98e6e351\",\"reviewer\":\"Independent Codex source reviewer\",\"result\":\"PASS\",\"findings\":[],\"limitations\":[\"Read-only source review only; no builds, tests, GUI validation, or CI validation were run.\"]}"
+      "sha256": "147cac5bd712458abb51a2a6fb30c8e97e3e352d0311dd9c93f92dfc9fbc27fd",
+      "report": "{\n  \"reviewedBase\": \"1440e887c624604cf36d950833866a8179fcc2a6\",\n  \"reviewedSource\": \"80b0ac12d294119c3abca5f429ee52e8358217bf\",\n  \"reviewedTree\": \"d0c4910007e110935edfd50cbbc7fb9e2a9ce56d\",\n  \"reviewer\": \"Independent Codex site and stable-feed reviewer\",\n  \"result\": \"PASS\",\n  \"findings\": [\n    {\n      \"severity\": \"pass\",\n      \"finding\": \"7699e967bcb088bcae714db716be35ddffad3d44 has parent B and changes precisely index.html, sitemap.xml, and website/README.md.\"\n    },\n    {\n      \"severity\": \"pass\",\n      \"finding\": \"G is a descendant of B and 7699e967; the reviewed tree matches d0c4910007e110935edfd50cbbc7fb9e2a9ce56d.\"\n    },\n    {\n      \"severity\": \"pass\",\n      \"finding\": \"The new website_checkpoints entry is an exact append-only pin for 7699e967 and its three changed website paths. All prior pins remain unchanged.\"\n    },\n    {\n      \"severity\": \"pass\",\n      \"finding\": \"The enforcement algorithm around lines 350-387 is unchanged byte-for-byte in behavior; only the checkpoint tuple gains the new authorized website revision. The same append pattern was used by 723bc6d.\"\n    },\n    {\n      \"severity\": \"pass\",\n      \"finding\": \"The checkpoint satisfies the enforced single-parent, ancestry, exact-path, regular-object, and descendant propagation checks. It does not weaken admission or bypass any gate.\"\n    },\n    {\n      \"severity\": \"pass\",\n      \"finding\": \"The supplied DMG is 13943253 bytes with SHA-256 15c6960db879ccfc2f23fc26434deeef6b9bbf959d9652be3a1af2a4be713773, matching the supplied public-release evidence.\"\n    },\n    {\n      \"severity\": \"pass\",\n      \"finding\": \"The candidate stable feed is recorded with SHA-256 8c9e2edb5fad13599711fbb516271422e5a0f5c78358017bf3ea3f3a3289b22d and contains the expected signed-feed markers, build 69, version 1.0.12, DMG URL, and length.\"\n    },\n    {\n      \"severity\": \"pass\",\n      \"finding\": \"The documented claims remain scoped to the authorized website and stable update release; no live deployment, upgrade installation, clean-machine runtime, or ChatGPT acceptance is claimed.\"\n    }\n  ],\n  \"limitations\": [\n    \"No web access, deployment, post-merge live verification, or upgrade testing was performed.\",\n    \"The existing admission script could not complete in this checkout because its fixed historical foundation revision is unavailable locally; direct immutable Git inspection independently verified the relevant checkpoint and algorithm.\"\n  ]\n}"
     }
   ],
   "productionAdmission": {

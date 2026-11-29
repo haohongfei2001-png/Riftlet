@@ -4,25 +4,21 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
     <channel>
         <title>Riftlet</title>
         <item>
-            <title>1.0.11</title>
-            <pubDate>Wed, 25 Nov 2026 18:00:33 +0800</pubDate>
+            <title>1.0.12</title>
+            <pubDate>Sun, 29 Nov 2026 17:08:00 +0800</pubDate>
             <link>https://riftlet.com/</link>
-            <sparkle:version>67</sparkle:version>
-            <sparkle:shortVersionString>1.0.11</sparkle:shortVersionString>
+            <sparkle:version>69</sparkle:version>
+            <sparkle:shortVersionString>1.0.12</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
-            <description sparkle:format="plain-text"><![CDATA[# Riftlet 1.0.11
+            <description sparkle:format="plain-text"><![CDATA[# Riftlet 1.0.12
 
-如果点击截图时没有可用的 ChatGPT 草稿，后来这张图又被挤出最近 20 张，现在可以在完整截图仓库找到它，点击「恢复到托盘」。准备好草稿后，再点一次缩略图即可附加原图。
+修复截图方式按钮：当前使用的截图方式上显示可滑动切换的取消盖片。点击 X 即可退出当前截图，切换截图方式时取消盖片随活动按钮移动。连续截图期间保留当前模式，历史托盘不再导致退出入口消失。
 
-刚打开 ChatGPT 时，上传控件可能稍后才就绪。现在点选截图时，Riftlet 可以使用刚刚启用的原文件控件。
-
-If you clicked a screenshot when no ChatGPT draft was available and it has since left your 20 recent screenshots, you can now find it in the full library and choose Restore to Tray. When your draft is ready, click the thumbnail to attach the original image.
-
-On a newly opened ChatGPT draft, the upload field can take a moment to become available. Clicking a screenshot can now use that original field as soon as it is ready.]]></description>
-            <enclosure url="https://github.com/haohongfei2001-png/Riftlet/releases/download/v1.0.11/Riftlet-1.0.11.dmg" length="13945478" type="application/octet-stream" sparkle:edSignature="F0bFgYtBPXHXHK7+ZZ2u5PEJ4c3ooZypqh4KrUoyPuykDnkuWUx0KnKNwiMEifcL516W1/PyUvR+68EHR7nXDA=="></enclosure>
+Fixed the capture controls: the cancel cover follows the active capture mode. Click X to exit the current capture session; switching modes moves the cover to the newly active key. Repeated captures retain the current mode, and history navigation no longer hides the exit control.]]></description>
+            <enclosure url="https://github.com/haohongfei2001-png/Riftlet/releases/download/v1.0.12/Riftlet-1.0.12.dmg" length="13943253" type="application/octet-stream" sparkle:edSignature="F4qetK4Ht+FnuAuJDAMRp6nm+/+1BwN+khgMymBUQrV3POgu9xR+F27vnYIJfdpxf0LIyyciwTHDrFVdk1rWCg=="></enclosure>
         </item>
     </channel>
 </rss><!-- sparkle-signatures:
-edSignature: 7VRmFjAqRxbJFOO0+7n7kZaMZax56De+vOTZrY/qiG/HFL9+7EHgPUjCwzzi69OpTB4OEyOTK/AbBNNvtzmjBg==
-length: 1999
+edSignature: dfwaLXYQttFjtBClEaIXiaIr73Npkf5ftj9uOoz7bNnmEkO2tAgdIuJzSYrqjNOzdL23+9mk6t4utxQn5mvMBQ==
+length: 1752
 -->
