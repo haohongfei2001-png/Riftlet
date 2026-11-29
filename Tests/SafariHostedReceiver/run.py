@@ -109,7 +109,6 @@ extendedKeyUsage=serverAuth
                 url=f"{server.fixture_scheme}://{server.fixture_host}:{server.server_port}/draft?p={p}&m={m}"
                 proc=None
                 if args.chromium:
-                    import tempfile
                     data=tempfile.TemporaryDirectory(prefix="riftlet-fixture-")
                     proc=subprocess.Popen(["chromium","--headless","--no-sandbox","--no-first-run", "--disable-background-networking",
                         "--disable-component-update", "--host-resolver-rules=MAP * ~NOTFOUND",
