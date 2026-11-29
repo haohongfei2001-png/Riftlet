@@ -35,9 +35,6 @@ private final class TrayButton: NSButton {
     private var unit: CGFloat = 1
     private var symbol = ""
     private var isRetiring = false
-    private var cancelCover: CALayer?
-    private let coverPlate = CALayer()
-    private let coverMark = CAShapeLayer()
 
     override init(frame: NSRect) {
         super.init(frame: frame)
@@ -54,8 +51,10 @@ private final class TrayButton: NSButton {
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 
     var canAct: Bool {
-        !isHidden && !isRetiring && isEnabled && layer?.animation(forKey: Self.motionKey) == nil &&
-            (pressedRevision == nil || pressedRevision == revision)
+        guard !isHidden, !isRetiring, isEnabled,
+              pressedRevision == nil || pressedRevision == revision else { return false }
+        if case .cancel = assignment { return true }
+        return layer?.animation(forKey: Self.motionKey) == nil
     }
 
     override func mouseDown(with event: NSEvent) {
@@ -72,7 +71,6 @@ private final class TrayButton: NSButton {
 
     func assign(_ action: TrayAction, title: String, symbol: String) {
         if assignment != action || toolTip != title { revision += 1 }
-        if case .cancel = assignment, assignment != action { removeCancelCover() }
         assignment = action
         isRetiring = false
         isEnabled = action != .unassigned
@@ -89,66 +87,7 @@ private final class TrayButton: NSButton {
     func apply(_ palette: RiftTrayGlassPalette, unit: CGFloat) {
         self.palette = palette
         self.unit = unit
-        updateCancelCoverGeometry()
         needsDisplay = true
-    }
-
-    /// A clipped layer slides over the assigned key. AppKit keeps the original
-    /// button, its hit area and keyboard focus throughout the capture session.
-    func showCancelCover(reduceMotion: Bool) {
-        if cancelCover != nil {
-            if reduceMotion { coverPlate.removeAllAnimations() }
-            return
-        }
-        guard let layer else { return }
-        let clip = CALayer()
-        clip.masksToBounds = true
-        cancelCover = clip
-        layer.addSublayer(clip)
-        clip.addSublayer(coverPlate)
-        coverPlate.addSublayer(coverMark)
-        updateCancelCoverGeometry()
-        if !reduceMotion, clip.bounds.width > 0 {
-            let slide = CABasicAnimation(keyPath: "transform.translation.x")
-            slide.fromValue = -clip.bounds.width
-            slide.toValue = 0
-            slide.duration = 0.18
-            slide.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
-            coverPlate.add(slide, forKey: "rift.tray.cancel.slide")
-        }
-    }
-
-    private func updateCancelCoverGeometry() {
-        guard let clip = cancelCover, let palette else { return }
-        CATransaction.begin()
-        CATransaction.setDisableActions(true)
-        let inset = max(1, 2 * unit)
-        clip.frame = bounds.insetBy(dx: inset, dy: inset)
-        clip.cornerRadius = max(0, radius - inset)
-        coverPlate.frame = clip.bounds
-        coverPlate.cornerRadius = clip.cornerRadius
-        coverPlate.backgroundColor = palette.key.withAlphaComponent(1).cgColor
-        coverPlate.borderColor = palette.keyRim.cgColor
-        coverPlate.borderWidth = 1 / max(1, window?.backingScaleFactor ?? 1)
-        let center = CGPoint(x: clip.bounds.midX, y: clip.bounds.midY)
-        let arm = min(clip.bounds.width, clip.bounds.height) * 0.16
-        let cross = CGMutablePath()
-        cross.move(to: CGPoint(x: center.x - arm, y: center.y - arm))
-        cross.addLine(to: CGPoint(x: center.x + arm, y: center.y + arm))
-        cross.move(to: CGPoint(x: center.x + arm, y: center.y - arm))
-        cross.addLine(to: CGPoint(x: center.x - arm, y: center.y + arm))
-        coverMark.frame = clip.bounds
-        coverMark.path = cross
-        coverMark.strokeColor = palette.ink.cgColor
-        coverMark.lineWidth = max(1.5, 2.4 * unit)
-        coverMark.lineCap = .round
-        CATransaction.commit()
-    }
-
-    private func removeCancelCover() {
-        coverPlate.removeAllAnimations()
-        cancelCover?.removeFromSuperlayer()
-        cancelCover = nil
     }
 
     private var radius: CGFloat { min(unit * 12, min(bounds.width, bounds.height) / 2) }
@@ -179,7 +118,6 @@ private final class TrayButton: NSButton {
 
     override func layout() {
         super.layout()
-        updateCancelCoverGeometry()
         guard let layer else { return }
         CATransaction.begin()
         CATransaction.setDisableActions(true)
@@ -253,7 +191,6 @@ private final class TrayButton: NSButton {
     }
 
     func hide() {
-        removeCancelCover()
         revision += 1
         layer?.removeAnimation(forKey: Self.motionKey)
         isHidden = true
@@ -263,6 +200,92 @@ private final class TrayButton: NSButton {
 
     func finishRetirementIfNeeded(reduceMotion: Bool) {
         if isRetiring && (reduceMotion || layer?.animation(forKey: Self.motionKey) == nil) { hide() }
+    }
+}
+
+/// One passive cover belongs to the tray, not to the default key. Its
+/// presentation position is the starting point for a rapid mode change.
+private final class TrayCancelCoverView: NSView {
+    private let plate = CALayer()
+    private let mark = CAShapeLayer()
+    private var palette: RiftTrayGlassPalette?
+    private var target: CGRect?
+    private static let slideKey = "rift.tray.cancel.slide"
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        wantsLayer = true
+        layer?.masksToBounds = true
+        plate.name = "rift.tray.cancel.cover"
+        plate.addSublayer(mark)
+        layer?.addSublayer(plate)
+        plate.isHidden = true
+        setAccessibilityHidden(true)
+    }
+
+    required init?(coder: NSCoder) { nil }
+    override func hitTest(_ point: NSPoint) -> NSView? { nil }
+
+    func apply(_ palette: RiftTrayGlassPalette, unit: CGFloat) {
+        self.palette = palette
+        paint(unit: unit)
+    }
+
+    func present(over key: CGRect?, unit: CGFloat, reduceMotion: Bool) {
+        guard let key, !key.isEmpty else {
+            plate.removeAllAnimations()
+            plate.isHidden = true
+            target = nil
+            return
+        }
+        let inset = min(max(1, 2 * unit), min(key.width, key.height) / 4)
+        let next = key.insetBy(dx: inset, dy: inset)
+        if target == next {
+            if reduceMotion { plate.removeAllAnimations() }
+            paint(unit: unit)
+            return
+        }
+        let start = target == nil ? nil : (plate.presentation()?.position ?? plate.position)
+        target = next
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        plate.frame = next
+        plate.isHidden = false
+        paint(unit: unit)
+        CATransaction.commit()
+        plate.removeAnimation(forKey: Self.slideKey)
+        if !reduceMotion {
+            let slide = CABasicAnimation(keyPath: "position")
+            let origin = start ?? CGPoint(x: next.midX - next.width * 0.65, y: next.midY)
+            slide.fromValue = NSValue(point: origin)
+            slide.toValue = NSValue(point: plate.position)
+            slide.duration = 0.10
+            slide.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+            plate.add(slide, forKey: Self.slideKey)
+        }
+    }
+
+    private func paint(unit: CGFloat) {
+        guard let palette, let target else { return }
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        plate.cornerRadius = min(10 * unit, min(target.width, target.height) / 2)
+        plate.backgroundColor = palette.key.withAlphaComponent(1).cgColor
+        plate.borderColor = palette.keyRim.cgColor
+        plate.borderWidth = 1 / max(1, window?.backingScaleFactor ?? 1)
+        mark.frame = plate.bounds
+        let center = CGPoint(x: plate.bounds.midX, y: plate.bounds.midY)
+        let arm = min(plate.bounds.width, plate.bounds.height) * 0.16
+        let cross = CGMutablePath()
+        cross.move(to: CGPoint(x: center.x - arm, y: center.y - arm))
+        cross.addLine(to: CGPoint(x: center.x + arm, y: center.y + arm))
+        cross.move(to: CGPoint(x: center.x + arm, y: center.y - arm))
+        cross.addLine(to: CGPoint(x: center.x - arm, y: center.y + arm))
+        mark.path = cross
+        mark.strokeColor = palette.ink.cgColor
+        mark.lineWidth = max(1.5, 2.4 * unit)
+        mark.lineCap = .round
+        CATransaction.commit()
     }
 }
 
@@ -276,9 +299,14 @@ final class RiftTraySurfaceView: NSView {
 
     private let glass = RiftTrayGlass(frame: .zero)
     private let captureKey = TrayButton(frame: .zero)
+    private let cancelCover = TrayCancelCoverView(frame: .zero)
     private let favorites = (0..<3).map { _ in TrayButton(frame: .zero) }
     private var showingMenu = false
     private var sessionID: UUID?
+    private var activeMode: ScreenshotMode?
+    private var preferredSlot: Int?
+    private var favoriteModes: [ScreenshotMode?] = []
+    private var reduceMotion = false
     private var defaultMode: ScreenshotMode = .window
     private var colors = RiftTrayColors.system
     private var transparency: Double?
@@ -294,6 +322,8 @@ final class RiftTraySurfaceView: NSView {
             button.action = #selector(press(_:))
             addSubview(button)
         }
+        cancelCover.frame = bounds
+        addSubview(cancelCover, positioned: .above, relativeTo: nil)
         setAccessibilityRole(.group)
         setAccessibilityLabel(ProductCopy.text("截图托盘", "Screenshot Tray"))
     }
@@ -302,6 +332,8 @@ final class RiftTraySurfaceView: NSView {
     override func layout() {
         super.layout()
         glass.frame = bounds
+        cancelCover.frame = bounds
+        updateCancelCover()
     }
 
     override func viewDidMoveToWindow() {
@@ -311,7 +343,7 @@ final class RiftTraySurfaceView: NSView {
         if window != nil {
             displayObserver = center.addObserver(forName: NSWorkspace.accessibilityDisplayOptionsDidChangeNotification,
                                                   object: nil, queue: .main) { [weak self] _ in
-                Task { @MainActor in self?.applyPalette() }
+                Task { @MainActor in self?.applyPalette(); self?.updateCancelCover() }
             }
         }
     }
@@ -340,44 +372,79 @@ final class RiftTraySurfaceView: NSView {
             for button in favorites + [captureKey] {
                 button.apply(palette, unit: bounds.width / 246)
             }
+            cancelCover.apply(palette, unit: bounds.width / 246)
         }
     }
 
-    func setCaptureSession(_ id: UUID?, reduceMotion: Bool) {
+    func setCaptureSession(_ id: UUID?, mode: ScreenshotMode?, reduceMotion: Bool) {
         sessionID = id
-        if showingMenu { assignDefaultKey(reduceMotion: reduceMotion) }
+        activeMode = id == nil ? nil : mode
+        self.reduceMotion = reduceMotion
+        if id == nil { preferredSlot = nil }
+        assignKeys()
+        updateCancelCover()
     }
 
-    private func assignDefaultKey(reduceMotion: Bool) {
-        if let sessionID {
-            captureKey.identifier = .init("tray.capture.cancel")
-            captureKey.assign(.cancel(sessionID), title: ProductCopy.text("取消当前截图", "Cancel Current Capture"), symbol: defaultMode.traySymbol)
-            captureKey.showCancelCover(reduceMotion: reduceMotion)
-        } else {
-            captureKey.identifier = .init("tray.capture.default")
-            captureKey.assign(.capture(defaultMode), title: ProductCopy.text("默认截图，", "Default Capture, ") + defaultMode.trayName, symbol: defaultMode.traySymbol)
+    private var keys: [TrayButton] { favorites + [captureKey] }
+
+    private var modes: [ScreenshotMode?] {
+        (0..<3).map { favoriteModes.indices.contains($0) ? favoriteModes[$0] : nil } + [defaultMode]
+    }
+
+    private var cancelSlot: Int? {
+        guard sessionID != nil else { return nil }
+        guard showingMenu else { return 3 }
+        if let preferredSlot, modes.indices.contains(preferredSlot), modes[preferredSlot] == activeMode {
+            return preferredSlot
         }
+        if activeMode == defaultMode { return 3 }
+        return modes.firstIndex { $0 != nil && $0 == activeMode } ?? 3
+    }
+
+    private func assignKeys() {
+        for (i, button) in keys.enumerated() {
+            if i == cancelSlot, let sessionID {
+                button.identifier = .init("tray.capture.cancel")
+                button.assign(.cancel(sessionID), title: ProductCopy.text("取消当前截图", "Cancel Current Capture"),
+                              symbol: modes[i]?.traySymbol ?? defaultMode.traySymbol)
+            } else if i == 3 && !showingMenu {
+                button.identifier = .init("tray.capture.expand")
+                button.assign(.expand, title: ProductCopy.text("展开截图方式", "Show Capture Modes"), symbol: "camera")
+            } else if i == 3 {
+                button.identifier = .init("tray.capture.default")
+                button.assign(.capture(defaultMode), title: ProductCopy.text("默认截图，", "Default Capture, ") + defaultMode.trayName, symbol: defaultMode.traySymbol)
+            } else if showingMenu {
+                let mode = modes[i]
+                button.identifier = .init("tray.capture.favorite." + String(i + 1))
+                button.assign(mode.map(TrayAction.capture) ?? .unassigned,
+                              title: ProductCopy.text("常用截图 \(i + 1)，", "Favorite \(i + 1), ") + (mode?.trayName ?? ProductCopy.text("未设置", "Not Set")), symbol: mode?.traySymbol ?? "minus")
+            }
+        }
+    }
+
+    private func updateCancelCover() {
+        if cancelCover.frame != bounds { cancelCover.frame = bounds }
+        let button = cancelSlot.map { keys[$0] }
+        cancelCover.present(over: button.flatMap { $0.isHidden ? nil : $0.frame },
+                            unit: bounds.width / 246,
+                            reduceMotion: reduceMotion || NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)
     }
 
     func update(layout: RiftLayoutResult, colors: RiftTrayColors, transparency: Double? = nil, cameraColor: String? = nil, defaultMode: ScreenshotMode, favoriteModes: [ScreenshotMode?],
                 reduceMotion: Bool) {
         setAppearance(colors: colors, transparency: transparency, cameraColor: cameraColor)
         self.defaultMode = defaultMode
+        self.favoriteModes = favoriteModes
+        self.reduceMotion = reduceMotion
         let wasOpen = showingMenu
         showingMenu = !layout.captureMenuFrame.isEmpty
         let oldCapture = captureKey.visibleScreenFrame
         let surface = layout.surfaceFrame
+        assignKeys()
         if showingMenu {
             let menu = layout.captureMenuFrame
             let gap = min(4 * surface.width / 246, menu.width / 32)
             let width = (menu.width - 3 * gap) / 4
-            assignDefaultKey(reduceMotion: reduceMotion)
-            for (i, button) in favorites.enumerated() {
-                let mode = favoriteModes.indices.contains(i) ? favoriteModes[i] : nil
-                button.identifier = .init("tray.capture.favorite." + String(i + 1))
-                button.assign(mode.map(TrayAction.capture) ?? .unassigned,
-                              title: ProductCopy.text("常用截图 \(i + 1)，", "Favorite \(i + 1), ") + (mode?.trayName ?? ProductCopy.text("未设置", "Not Set")), symbol: mode?.traySymbol ?? "minus")
-            }
             let order = favorites + [captureKey]
             for (i, button) in order.enumerated() {
                 let target = CGRect(x: menu.minX + CGFloat(i) * (width + gap), y: menu.minY, width: width, height: menu.height)
@@ -387,15 +454,15 @@ final class RiftTraySurfaceView: NSView {
             }
             let enabled = order.filter(\.isEnabled)
             for (i, button) in enabled.enumerated() { button.nextKeyView = enabled[(i + 1) % enabled.count] }
+            updateCancelCover()
             return
         }
         let slot = layout.captureSlot
         if slot.isEmpty {
-            for button in favorites + [captureKey] { button.hide() }
+            for button in keys { button.hide() }
+            updateCancelCover()
             return
         }
-        captureKey.identifier = .init("tray.capture.expand")
-        captureKey.assign(.expand, title: ProductCopy.text("展开截图方式", "Show Capture Modes"), symbol: "camera")
         let source = wasOpen || captureKey.screenFrame != slot ? oldCapture : nil
         captureKey.move(to: slot, in: surface, from: source, reduceMotion: reduceMotion)
         for button in favorites {
@@ -406,21 +473,26 @@ final class RiftTraySurfaceView: NSView {
                 button.finishRetirementIfNeeded(reduceMotion: reduceMotion)
             }
         }
+        updateCancelCover()
     }
 
     @objc private func press(_ button: TrayButton) {
         guard button.canAct else { return }
         switch button.assignment {
         case .expand: onToggle?()
-        case .capture(let mode): onCapture?(mode)
+        case .capture(let mode):
+            preferredSlot = keys.firstIndex { $0 === button }
+            onCapture?(mode)
+            if sessionID != nil { assignKeys(); updateCancelCover() }
+            else { preferredSlot = nil }
         case .cancel(let owner): onCancelCapture?(owner)
         case .unassigned: break
         }
     }
 
     override func cancelOperation(_ sender: Any?) {
-        guard showingMenu else { return }
-        if let sessionID { onCancelCapture?(sessionID) } else { onToggle?() }
+        if let sessionID { onCancelCapture?(sessionID) }
+        else if showingMenu { onToggle?() }
     }
     override func scrollWheel(with event: NSEvent) { onScroll?(event) }
 }

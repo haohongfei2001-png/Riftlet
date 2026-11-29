@@ -295,6 +295,91 @@ final class RiftTrayLayoutTests: XCTestCase {
         }
     }
 
+    @MainActor func testCancelCoverFollowsExactPressedSlotAndCancelsCurrentSession() throws {
+        let records = assets(2)
+        let configuration = RiftConfiguration()
+        let closed = layout(records, configuration: configuration)
+        let open = layout(records, menu: .init(openingLayout: closed), configuration: configuration)
+        let surface = RiftTraySurfaceView(frame: CGRect(origin: .zero, size: open.surfaceFrame.size))
+        let session = UUID()
+        let choices: [ScreenshotMode?] = [.region, .window, .region]
+        surface.update(layout: open, colors: .violetGlass, defaultMode: .window,
+                       favoriteModes: choices, reduceMotion: true)
+        let buttons = surface.subviews.compactMap { $0 as? NSButton }.filter { !$0.isHidden }
+            .sorted { $0.frame.minX < $1.frame.minX }
+        XCTAssertEqual(buttons.count, 4)
+        let fixedFrames = buttons.map(\.frame)
+        var received: [ScreenshotMode] = []
+        var cancellations: [UUID] = []
+        surface.onCapture = { mode in
+            received.append(mode)
+            surface.setCaptureSession(session, mode: mode, reduceMotion: true)
+        }
+        surface.onCancelCapture = { owner in
+            cancellations.append(owner)
+            surface.setCaptureSession(nil, mode: nil, reduceMotion: true)
+        }
+        defer { surface.onCapture = nil; surface.onCancelCapture = nil }
+        func assertCancel(at index: Int) {
+            XCTAssertEqual(buttons.filter { $0.identifier?.rawValue == "tray.capture.cancel" }.count, 1)
+            XCTAssertEqual(buttons[index].identifier?.rawValue, "tray.capture.cancel")
+            XCTAssertEqual(buttons.map(\.frame), fixedFrames)
+            XCTAssertTrue(buttons[index].isEnabled)
+        }
+        buttons[0].performClick(nil)
+        assertCancel(at: 0)
+        buttons[3].performClick(nil)
+        assertCancel(at: 3)
+        buttons[2].performClick(nil)
+        assertCancel(at: 2)
+        // A duplicate favorite is a distinct fixed input slot.
+        buttons[0].performClick(nil)
+        assertCancel(at: 0)
+        // Re-rendering a captured image must not move the active cancellation action.
+        surface.update(layout: open, colors: .violetGlass, defaultMode: .window,
+                       favoriteModes: choices, reduceMotion: true)
+        assertCancel(at: 0)
+        buttons[0].performClick(nil)
+        XCTAssertEqual(cancellations, [session])
+        XCTAssertEqual(received, [.region, .window, .region, .region])
+        XCTAssertFalse(buttons.contains { $0.identifier?.rawValue == "tray.capture.cancel" })
+        // A session started outside the expanded tray still has a visible exit.
+        surface.update(layout: closed, colors: .violetGlass, defaultMode: .window,
+                       favoriteModes: choices, reduceMotion: true)
+        surface.setCaptureSession(session, mode: .fullScreen, reduceMotion: true)
+        let camera = try XCTUnwrap(surface.subviews.compactMap { $0 as? NSButton }.first { !$0.isHidden })
+        XCTAssertEqual(camera.identifier?.rawValue, "tray.capture.cancel")
+        camera.performClick(nil)
+        XCTAssertEqual(cancellations, [session, session])
+    }
+
+    @MainActor func testActiveCaptureCannotLoseItsExitToHistoryOrCollapse() throws {
+        _ = NSApplication.shared
+        guard !NSScreen.screens.isEmpty else { throw XCTSkip("WindowServer required") }
+        var configuration = RiftConfiguration()
+        configuration.desktopForm = .tray
+        let panel = RiftPanelController(mediaDirectory: FileManager.default.temporaryDirectory,
+                                       configuration: configuration, reduceMotionOverride: { true }, onSelect: { _ in })
+        defer { panel.close() }
+        panel.setTrayCapture(enabled: true, defaultMode: .window)
+        panel.render(assets(2))
+        panel.setTrayExpanded(true)
+        let session = UUID()
+        panel.setTrayCaptureSession(session, mode: .window)
+        panel.showRecentHistory(true)
+        XCTAssertFalse(panel.isShowingRecentHistory)
+        panel.setTrayExpanded(false)
+        let surface = try XCTUnwrap(NSApp.windows.first { $0.isVisible && $0.contentView is RiftTraySurfaceView }?.contentView)
+        let visible = surface.subviews.compactMap { $0 as? NSButton }.filter { !$0.isHidden }
+        XCTAssertEqual(visible.count, 4)
+        XCTAssertEqual(visible.filter { $0.identifier?.rawValue == "tray.capture.cancel" }.count, 1)
+        panel.setTrayCaptureSession(nil)
+        panel.setTrayExpanded(false)
+        XCTAssertEqual(surface.subviews.compactMap { $0 as? NSButton }.filter { !$0.isHidden }.count, 1)
+        panel.showRecentHistory(true)
+        XCTAssertTrue(panel.isShowingRecentHistory)
+    }
+
     @MainActor private func settle(_ panel: RiftPanelController, sample: () throws -> Void = {}) throws {
         let deadline = ProcessInfo.processInfo.systemUptime + 3
         while panel.diagnosticSnapshot.isTransitioning && ProcessInfo.processInfo.systemUptime < deadline {

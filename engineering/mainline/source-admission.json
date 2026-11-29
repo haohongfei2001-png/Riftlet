@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
-  "reviewedBase": "0b572fa7df8089c52fb9f6ec8649f731d0daac73",
-  "reviewedSource": "723bc6d0b00ce0cdb11152d531f1f4838e81dba9",
-  "reviewedTree": "17c2d08ca5d07ca827d1e25690e51f4a7d2ae0fa",
-  "authorRole": "riftlet_108_product_recovery_integration",
+  "reviewedBase": "2b270aec5cf57d2b4165acd52bcc730fa1052a02",
+  "reviewedSource": "735034d02e4af598faf3d2bfa28d7effd966d054",
+  "reviewedTree": "73aa0a32865f8b5ee8fe5d109030430c98e6e351",
+  "authorRole": "Riftlet standalone emergency capture cancellation integrator",
   "reviews": [
     {
-      "reviewer": "Independent non-author site and update reviewer, review110",
-      "source": "723bc6d0b00ce0cdb11152d531f1f4838e81dba9",
-      "tree": "17c2d08ca5d07ca827d1e25690e51f4a7d2ae0fa",
+      "reviewer": "Independent Codex source reviewer",
+      "source": "735034d02e4af598faf3d2bfa28d7effd966d054",
+      "tree": "73aa0a32865f8b5ee8fe5d109030430c98e6e351",
       "result": "PASS",
-      "sha256": "0385530dd2c8a487511b7706a96fe2afb2e7f7ef347dce845368ab322d5e301d",
-      "report": "{\n  \"reviewedBase\": \"0b572fa7df8089c52fb9f6ec8649f731d0daac73\",\n  \"reviewedSource\": \"723bc6d0b00ce0cdb11152d531f1f4838e81dba9\",\n  \"reviewedTree\": \"17c2d08ca5d07ca827d1e25690e51f4a7d2ae0fa\",\n  \"reviewer\": \"Independent non-author site and update reviewer, review110\",\n  \"result\": \"PASS\",\n  \"reviewedUTC\": \"2026-11-25T10:09:30.007612+00:00\",\n  \"websiteCheckpoint\": \"be08c8e85b7230b6ea08a247d31dd8f888c5023e\",\n  \"checkpointFiles\": [\n    \"index.html\",\n    \"website/README.md\"\n  ],\n  \"exactChangedFiles\": [\n    \"AGENTS.md\",\n    \"README.md\",\n    \"docs/consumer/INSTALL-AND-PERMISSIONS.md\",\n    \"docs/consumer/RECOVERY-AND-FAQ.md\",\n    \"docs/consumer/SUPPORT-MATRIX.md\",\n    \"docs/quality/DECISIONS.md\",\n    \"docs/quality/ITERATION_STATUS.json\",\n    \"docs/quality/README.md\",\n    \"docs/releases/1.0.11/VERIFICATION.md\",\n    \"index.html\",\n    \"scripts/verify-mainline-composition.py\",\n    \"updates/stable.xml\",\n    \"website/README.md\",\n    \"website/test-analytics.cjs\",\n    \"website/test-search-indexing.cjs\"\n  ],\n  \"productSource\": \"2598c0004d1f897880951e6c8a38c7503eb61948\",\n  \"behaviorAndArchive\": \"No change to signed product inputs, app tests, packaging, services or workflows; existing composition rules byte-identical except one pin for exactly the two protected files.\",\n  \"archiveSHA256\": \"1611fbbd1866d1e686489dece6b8fbc03d7f0dcde4669a0b58c8a9a95c0c8f41\",\n  \"archiveBytes\": 13945478,\n  \"publicAsset\": \"GitHub Release v1.0.11 is published, not a draft; both official page URLs and the appcast point at its 13,945,478-byte DMG, with the public GitHub asset digest matching the independently rehashed signed disk image.\",\n  \"updateFeedSHA256\": \"2646c7a60ba6a4de26a865d6c617716a6e26aa7b88e891ad5cc4b0b80e49f91e\",\n  \"stableUpdate\": \"Verified complete signed feed and detached DMG enclosure with the key from the previous shipped 1.0.10 source. Parsed single item, public asset URL, signed length, build 67, 1.0.11, minimum 13.0 and identical official release notes.\",\n  \"webMetadata\": \"Validated header and primary download links, tracking version, install checksum, social title, structured download/version; 10/10 repository website tests passed.\",\n  \"verificationEvidence\": \"Compared all public source claims and four receipt hashes to independently established real positive and early partial cases, exact package, private signed in-app update and distinct upgrade fixture. Redacted; no QA profiles, individual source images, private SQLite or upload URLs published.\",\n  \"scope\": \"Source admission for website and signed stable update. Public Pages rollout, public download and public stable feed runtime upgrade have separate receipts.\"\n}\n"
+      "sha256": "7df6b38105fe06c02a30abfcd8f6c4977e617dd4a5fded3d52492a7332baf596",
+      "report": "{\"reviewedBase\":\"2b270aec5cf57d2b4165acd52bcc730fa1052a02\",\"reviewedSource\":\"735034d02e4af598faf3d2bfa28d7effd966d054\",\"reviewedTree\":\"73aa0a32865f8b5ee8fe5d109030430c98e6e351\",\"reviewer\":\"Independent Codex source reviewer\",\"result\":\"PASS\",\"findings\":[],\"limitations\":[\"Read-only source review only; no builds, tests, GUI validation, or CI validation were run.\"]}"
     }
   ],
   "productionAdmission": {

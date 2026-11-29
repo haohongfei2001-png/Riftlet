@@ -386,7 +386,7 @@ final class BuiltInScreenshotHostTests: XCTestCase {
     }
 
     @MainActor
-    func testTrayDefaultCoverCancelsItsOwnSessionAndPendingCountdown() async throws {
+    func testTrayActiveCoverCancelsItsOwnSessionAndPendingCountdown() async throws {
         let root = try prepare()
         defer { try? FileManager.default.removeItem(at: root) }
         try ScreenshotEntryPreferences(defaultMode: .region).save(to: root.appendingPathComponent("capture-entry-settings.json"))
@@ -437,8 +437,10 @@ final class BuiltInScreenshotHostTests: XCTestCase {
         XCTAssertEqual(capture.presentationSnapshot?.requestID, confirmed.requestID)
         XCTAssertEqual(capture.currentMode, .window)
         XCTAssertEqual(capture.activeSessionID, owner)
-        XCTAssertEqual(camera.accessibilityLabel(), ProductCopy.text("取消当前截图", "Cancel Current Capture"))
-        XCTAssertTrue(camera.accessibilityPerformPress())
+        XCTAssertEqual(camera.accessibilityLabel(), ProductCopy.text("默认截图，区域截图", "Default Capture, Region Screenshot"))
+        XCTAssertEqual(favorite.accessibilityLabel(), ProductCopy.text("取消当前截图", "Cancel Current Capture"))
+        XCTAssertEqual(buttons.filter { $0.identifier?.rawValue == "tray.capture.cancel" }.count, 1)
+        XCTAssertTrue(favorite.accessibilityPerformPress())
         XCTAssertNil(capture.activeSessionID)
         XCTAssertEqual(capture.state, .idle)
         XCTAssertEqual(capturer.cancellations, 1)

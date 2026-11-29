@@ -616,6 +616,7 @@ public final class RiftPanelController {
     public var onTrayCapture: ((ScreenshotMode) -> Void)?
     public var onTrayCancel: ((UUID) -> Void)?
     private var trayCaptureSessionID: UUID?
+    private var trayActiveCaptureMode: ScreenshotMode?
     private let pager = RiftPager()
     private var pagerLayout: RiftLayoutResult?
     private let peek = RiftPeek()
@@ -927,6 +928,7 @@ public final class RiftPanelController {
 
     public func setTrayExpanded(_ expanded: Bool) {
         guard !closed, !isShowingRecentHistory, configuration.desktopForm == .tray, trayCaptureEnabled, expanded != trayExpanded,
+              (!captureSessionActive || expanded),
               !gate.isHolding, !interaction.snapshot.isSelecting, pendingRefillRecords == nil else { return }
         finishQueueTransition(allowShift: false)
         // Finishing a swallow can close its input windows and start guarded refill.
@@ -988,11 +990,14 @@ public final class RiftPanelController {
 
     public func setCaptureHeaderAnchor(_ anchor: CGPoint?) { /* R2 camera never extends the slit. */ }
 
-    public func setTrayCaptureSession(_ id: UUID?) {
-        guard !closed, trayCaptureSessionID != id else { return }
+    public func setTrayCaptureSession(_ id: UUID?, mode: ScreenshotMode? = nil) {
+        let currentMode = id == nil ? nil : mode
+        guard !closed, trayCaptureSessionID != id || trayActiveCaptureMode != currentMode else { return }
+        if id != nil, isShowingRecentHistory { showRecentHistory(false) }
         trayCaptureSessionID = id
+        trayActiveCaptureMode = currentMode
         setCaptureSessionActive(id != nil)
-        (formSurface.contentView as? RiftTraySurfaceView)?.setCaptureSession(id, reduceMotion: reduceMotion)
+        (formSurface.contentView as? RiftTraySurfaceView)?.setCaptureSession(id, mode: currentMode, reduceMotion: reduceMotion)
     }
 
     public func setCaptureSessionActive(_ active: Bool) {
@@ -1477,7 +1482,7 @@ public final class RiftPanelController {
             view.onCancelCapture = { [weak self] in self?.onTrayCancel?($0) }
             view.onScroll = { [weak self] in self?.scroll($0) }
         }
-        view.setCaptureSession(trayCaptureSessionID, reduceMotion: reduceMotion)
+        view.setCaptureSession(trayCaptureSessionID, mode: trayActiveCaptureMode, reduceMotion: reduceMotion)
         view.update(layout: layout, colors: configuration.trayColors,
                     transparency: effectiveTrayAppearance.transparency, cameraColor: effectiveTrayAppearance.cameraColor,
                     defaultMode: trayDefaultMode,
@@ -2028,7 +2033,7 @@ public final class RiftPanelController {
 
     public func showRecentHistory(_ show: Bool) {
         guard show != isShowingRecentHistory, !closed, !userHidden, !captureSuppressed,
-              !gate.isHolding else { return }
+              (!show || !captureSessionActive), !gate.isHolding else { return }
         finishQueueTransition(allowShift: false)
         lastRecords = pendingRefillRecords ?? deferredRecords ?? lastRecords
         pendingRefillRecords = nil; deferredRecords = nil
