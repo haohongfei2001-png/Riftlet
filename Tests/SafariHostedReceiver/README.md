@@ -1,22 +1,16 @@
-# Owned loopback fixture in Apple Safari
-Disposable test branch; do not merge to main. No Apple Events, operator consent,
-web account, real AI site, real data, signed Riftlet binary, or native-click path.
-This tests Safari's actual built-in page engine against an exact candidate receiver
-snapshot (signed 68 source tree checkpoint be4c20d5036d7bbad78f283633d66c5779a13df5).
-Both source blobs are checked by SHA-1 git object hash before loading.
+# Isolated macOS WebKit receiver QA (not Safari or Riftlet app)
+Do not merge. The exact candidate receiver at be4c20d5 runs in four app-owned
+nonpersistent WebKit contexts. Both production/fixture blobs are hash-pinned.
+Only Apple WebKit's loadSimulatedRequest serves source and synthetic HTML for a
+reserved invalid HTTPS origin. No site requests, Apple Events, browser preferences,
+TLS trust changes, credentials, personal Mac, signed Riftlet, or real attachment
+claims. The native metadata in each fixture is synthetic.
 
-Four synthetic cases: direct Claude field, Claude portalled picker before
-detached file input, Gemini picker and rich-text composer, Claude route
-round-trip between staging and commit. Successful cases require two distinct
-verified PNG receipts, exactly one input/change per operation, unchanged prior
-attachment/text/backward selection and zero send/submit/unrelated updates.
-Route round-trip requires retirement before input. No outbound site URLs
-are configured; the report sends closed synthetic counts to loopback only.
-The synthetic native metadata deliberately does not claim real host binding.
-Successful fixtures never satisfy the 57-row signed native website matrix.
-
-Safari run 1 confirmed the engine features but correctly rejected plain HTTP before
-touching drafts. This fixture now uses normal HTTPS to localhost. Only the disposable
-runner gets a one-day non-CA leaf scoped to SSL for localhost, with no external SAN;
-the ephemeral key is never uploaded or reused. Trust is removed after the test.
-No general trust-check disabling, no AuthorizationDB writes, no Safari settings changes.
+Earlier actual Safari runs: plain HTTP failed closed with zero inputs as intended,
+while Safari exposed Navigation, DataTransfer, showPicker and ImageBitmap. The
+temporary HTTPS leaf command was rejected by the standard runner. Do not override
+that trust error. The embedded WebKit run is separate and cannot replace native
+Safari or 57-matrix evidence. Cases: Claude direct and synthetic portalled menu;
+Gemini rich editor; Claude route change targets retire before input. Each positive
+case requires two exact-image START receipts and preserves the draft, selection
+and prior attachment; all cases require zero sends/submits.

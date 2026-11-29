@@ -81,6 +81,6 @@
     receipt.error=String(e).slice(0,220);
   } finally {
     receipt.counts=window.fixture?.snapshot().counts??null;
-    await fetch('/result', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(receipt)});
+    window.webkit.messageHandlers.riftletReceipt.postMessage(JSON.stringify(receipt));
   }
 })();

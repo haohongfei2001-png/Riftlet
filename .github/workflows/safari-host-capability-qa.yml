@@ -1,4 +1,4 @@
-name: Safari hosted receiver compatibility QA
+name: macOS WebKit receiver compatibility QA
 on:
   pull_request:
     types: [opened, synchronize]
@@ -16,5 +16,5 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-      - name: Run the exact candidate receiver in Safari on owned loopback fixtures
+      - name: Run exact candidate receiver in app-owned WebKit fixtures
         run: python3 -B Tests/SafariHostedReceiver/run.py
