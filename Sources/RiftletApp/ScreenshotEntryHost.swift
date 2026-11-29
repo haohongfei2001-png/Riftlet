@@ -149,7 +149,7 @@ final class ScreenshotEntryHost {
         let visible = !closed && isEnabled && !userHidden && !cancelling
         entry.setCapturePresentation(visible ? capture.presentationSnapshot : nil)
         // The selection session already exists before a target or countdown does.
-        rift.setTrayCaptureSession(visible ? capture.activeSessionID : nil)
+        rift.setTrayCaptureSession(visible ? capture.activeSessionID : nil, mode: capture.currentMode)
     }
 
     func configure() {
