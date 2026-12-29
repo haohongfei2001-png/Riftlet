@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
-  "reviewedBase": "1440e887c624604cf36d950833866a8179fcc2a6",
-  "reviewedSource": "80b0ac12d294119c3abca5f429ee52e8358217bf",
-  "reviewedTree": "d0c4910007e110935edfd50cbbc7fb9e2a9ce56d",
-  "authorRole": "Riftlet emergency website and stable-channel integrator",
+  "reviewedBase": "6aaa4aa020460446bdf222af98512f52ad95e6d7",
+  "reviewedSource": "0fb31b488ba67efabf92189690a8508957abb17c",
+  "reviewedTree": "27b9339e9b59c8420a26d4c4b0458d4af27fdb59",
+  "authorRole": "Codex repository documentation author",
   "reviews": [
     {
-      "reviewer": "Independent Codex site and stable-feed reviewer",
-      "source": "80b0ac12d294119c3abca5f429ee52e8358217bf",
-      "tree": "d0c4910007e110935edfd50cbbc7fb9e2a9ce56d",
+      "reviewer": "Independent Codex README and scope reviewer",
+      "source": "0fb31b488ba67efabf92189690a8508957abb17c",
+      "tree": "27b9339e9b59c8420a26d4c4b0458d4af27fdb59",
       "result": "PASS",
-      "sha256": "147cac5bd712458abb51a2a6fb30c8e97e3e352d0311dd9c93f92dfc9fbc27fd",
-      "report": "{\n  \"reviewedBase\": \"1440e887c624604cf36d950833866a8179fcc2a6\",\n  \"reviewedSource\": \"80b0ac12d294119c3abca5f429ee52e8358217bf\",\n  \"reviewedTree\": \"d0c4910007e110935edfd50cbbc7fb9e2a9ce56d\",\n  \"reviewer\": \"Independent Codex site and stable-feed reviewer\",\n  \"result\": \"PASS\",\n  \"findings\": [\n    {\n      \"severity\": \"pass\",\n      \"finding\": \"7699e967bcb088bcae714db716be35ddffad3d44 has parent B and changes precisely index.html, sitemap.xml, and website/README.md.\"\n    },\n    {\n      \"severity\": \"pass\",\n      \"finding\": \"G is a descendant of B and 7699e967; the reviewed tree matches d0c4910007e110935edfd50cbbc7fb9e2a9ce56d.\"\n    },\n    {\n      \"severity\": \"pass\",\n      \"finding\": \"The new website_checkpoints entry is an exact append-only pin for 7699e967 and its three changed website paths. All prior pins remain unchanged.\"\n    },\n    {\n      \"severity\": \"pass\",\n      \"finding\": \"The enforcement algorithm around lines 350-387 is unchanged byte-for-byte in behavior; only the checkpoint tuple gains the new authorized website revision. The same append pattern was used by 723bc6d.\"\n    },\n    {\n      \"severity\": \"pass\",\n      \"finding\": \"The checkpoint satisfies the enforced single-parent, ancestry, exact-path, regular-object, and descendant propagation checks. It does not weaken admission or bypass any gate.\"\n    },\n    {\n      \"severity\": \"pass\",\n      \"finding\": \"The supplied DMG is 13943253 bytes with SHA-256 15c6960db879ccfc2f23fc26434deeef6b9bbf959d9652be3a1af2a4be713773, matching the supplied public-release evidence.\"\n    },\n    {\n      \"severity\": \"pass\",\n      \"finding\": \"The candidate stable feed is recorded with SHA-256 8c9e2edb5fad13599711fbb516271422e5a0f5c78358017bf3ea3f3a3289b22d and contains the expected signed-feed markers, build 69, version 1.0.12, DMG URL, and length.\"\n    },\n    {\n      \"severity\": \"pass\",\n      \"finding\": \"The documented claims remain scoped to the authorized website and stable update release; no live deployment, upgrade installation, clean-machine runtime, or ChatGPT acceptance is claimed.\"\n    }\n  ],\n  \"limitations\": [\n    \"No web access, deployment, post-merge live verification, or upgrade testing was performed.\",\n    \"The existing admission script could not complete in this checkout because its fixed historical foundation revision is unavailable locally; direct immutable Git inspection independently verified the relevant checkpoint and algorithm.\"\n  ]\n}"
+      "sha256": "9a59d6c0e870dfe4083e12a0853b43094e28aa2735661cabe97e444826df591e",
+      "report": "{\"reviewedBase\":\"6aaa4aa020460446bdf222af98512f52ad95e6d7\",\"reviewedSource\":\"0fb31b488ba67efabf92189690a8508957abb17c\",\"reviewedTree\":\"27b9339e9b59c8420a26d4c4b0458d4af27fdb59\",\"reviewer\":\"Independent Codex README and scope reviewer\",\"result\":\"PASS\",\"findings\":[\"G has one parent, matching the observed main B. Both complete root trees contain 39 entries. Only README.md changed, retaining mode 100644.\",\"The original README remains an exact prefix. The 30 added lines append one bilingual notice after the development links. It reserves rights in original work, covers AI-assisted copying and organizations of all sizes, and preserves legal exceptions, GitHub terms, existing permissions and third-party licenses.\",\"No runtime, website, feed, release assets, workflows or admission settings changed. The existing download still points to the latest observed release v1.0.12.\"],\"limitations\":[\"Read-only engineering review of B to G. Legal enforceability and historical rights ownership were not evaluated.\",\"Main reported protected=false. The admission-only child, five formal checks and merge verification remain separate steps. No human GitHub approval or release certification is implied.\"]}"
     }
   ],
   "productionAdmission": {
